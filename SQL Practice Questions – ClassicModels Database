@@ -37,25 +37,16 @@ SQL Practice Questions – ClassicModels Database
 29. Rank products within each product line by MSRP (highest to lowest).
 30. Show the top 3 customers by total payments using RANK().
 
-
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Database Overview (ClassicModels)
-
 Tables you’ll use:
-
 employees
-
 customers
-
 orders
-
 orderdetails
-
 products
-
 payments
-
 offices
-
 productlines
 
 🧩 Basic Queries
@@ -234,3 +225,145 @@ FROM (
   GROUP BY c.customerName
 ) ranked
 WHERE payment_rank <= 3;
+
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+🧱 1️⃣ Create Database
+CREATE DATABASE classicmodels_mini;
+USE classicmodels_mini;
+
+👥 2️⃣ Employees Table
+CREATE TABLE employees (
+  employeeNumber INT PRIMARY KEY,
+  firstName VARCHAR(50),
+  lastName VARCHAR(50),
+  jobTitle VARCHAR(50),
+  reportsTo INT NULL,
+  officeCode INT
+);
+
+➕ Insert Data
+INSERT INTO employees VALUES
+(1002, 'John', 'Murphy', 'CEO', NULL, 1),
+(1056, 'Diane', 'Lee', 'VP Sales', 1002, 1),
+(1076, 'Peter', 'Hall', 'Sales Rep', 1056, 1),
+(1088, 'Sarah', 'Wong', 'Sales Rep', 1056, 2),
+(1090, 'James', 'Brown', 'Sales Rep', 1056, 2),
+(1102, 'Linda', 'Smith', 'VP Finance', 1002, 3);
+
+🏢 3️⃣ Offices Table
+CREATE TABLE offices (
+  officeCode INT PRIMARY KEY,
+  city VARCHAR(50),
+  country VARCHAR(50)
+);
+
+➕ Insert Data
+INSERT INTO offices VALUES
+(1, 'New York', 'USA'),
+(2, 'London', 'UK'),
+(3, 'Tokyo', 'Japan');
+
+🧍‍♂️ 4️⃣ Customers Table
+CREATE TABLE customers (
+  customerNumber INT PRIMARY KEY,
+  customerName VARCHAR(100),
+  country VARCHAR(50),
+  creditLimit DECIMAL(10,2),
+  salesRepEmployeeNumber INT,
+  FOREIGN KEY (salesRepEmployeeNumber) REFERENCES employees(employeeNumber)
+);
+
+➕ Insert Data
+INSERT INTO customers VALUES
+(101, 'Alpha Corp', 'USA', 90000, 1076),
+(102, 'Beta Traders', 'France', 55000, 1088),
+(103, 'Gamma LLC', 'Germany', 120000, 1076),
+(104, 'Delta Inc', 'USA', 75000, 1090),
+(105, 'Apex Ltd', 'UK', 45000, 1088),
+(106, 'Orion Systems', 'Canada', 30000, NULL);
+
+💳 5️⃣ Payments Table
+CREATE TABLE payments (
+  paymentID INT PRIMARY KEY AUTO_INCREMENT,
+  customerNumber INT,
+  amount DECIMAL(10,2),
+  paymentDate DATE,
+  FOREIGN KEY (customerNumber) REFERENCES customers(customerNumber)
+);
+
+➕ Insert Data
+INSERT INTO payments (customerNumber, amount, paymentDate) VALUES
+(101, 25000, '2023-02-10'),
+(101, 12000, '2023-06-18'),
+(102, 18000, '2023-04-15'),
+(103, 45000, '2023-05-09'),
+(104, 21000, '2023-03-12'),
+(105, 12000, '2023-01-25');
+
+📦 6️⃣ ProductLines Table
+CREATE TABLE productlines (
+  productLine VARCHAR(50) PRIMARY KEY,
+  textDescription VARCHAR(100)
+);
+
+➕ Insert Data
+INSERT INTO productlines VALUES
+('Classic Cars', 'Vintage car collection'),
+('Motorcycles', 'Modern and classic bikes'),
+('Planes', 'Model aircrafts');
+
+🚗 7️⃣ Products Table
+CREATE TABLE products (
+  productCode VARCHAR(10) PRIMARY KEY,
+  productName VARCHAR(100),
+  productLine VARCHAR(50),
+  buyPrice DECIMAL(10,2),
+  MSRP DECIMAL(10,2),
+  quantityInStock INT,
+  FOREIGN KEY (productLine) REFERENCES productlines(productLine)
+);
+
+➕ Insert Data
+INSERT INTO products VALUES
+('S10', 'Ford Mustang', 'Classic Cars', 35.00, 75.00, 1500),
+('S11', 'Chevy Camaro', 'Classic Cars', 32.00, 70.00, 900),
+('S12', 'Yamaha R1', 'Motorcycles', 18.00, 50.00, 2000),
+('S13', 'Harley Davidson', 'Motorcycles', 22.00, 55.00, 800),
+('S14', 'Boeing 747', 'Planes', 120.00, 200.00, 100),
+('S15', 'F-16 Jet', 'Planes', 150.00, 250.00, 60);
+
+📦 8️⃣ Orders & OrderDetails
+CREATE TABLE orders (
+  orderNumber INT PRIMARY KEY,
+  customerNumber INT,
+  orderDate DATE,
+  status VARCHAR(20),
+  FOREIGN KEY (customerNumber) REFERENCES customers(customerNumber)
+);
+
+CREATE TABLE orderdetails (
+  orderNumber INT,
+  productCode VARCHAR(10),
+  quantityOrdered INT,
+  priceEach DECIMAL(10,2),
+  PRIMARY KEY (orderNumber, productCode),
+  FOREIGN KEY (orderNumber) REFERENCES orders(orderNumber),
+  FOREIGN KEY (productCode) REFERENCES products(productCode)
+);
+
+➕ Insert Data
+INSERT INTO orders VALUES
+(2001, 101, '2023-01-15', 'Shipped'),
+(2002, 102, '2023-02-20', 'Pending'),
+(2003, 103, '2023-03-12', 'Shipped'),
+(2004, 104, '2023-04-25', 'Cancelled'),
+(2005, 105, '2023-05-18', 'Shipped');
+
+INSERT INTO orderdetails VALUES
+(2001, 'S10', 20, 75.00),
+(2002, 'S11', 10, 70.00),
+(2003, 'S12', 15, 50.00),
+(2004, 'S13', 8, 55.00),
+(2005, 'S14', 3, 200.00);
