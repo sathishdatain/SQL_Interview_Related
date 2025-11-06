@@ -1,0 +1,236 @@
+SQL Practice Questions – ClassicModels Database
+
+1. Select all employees’ first name, last name, and job title.
+2. Find all customers located in USA.
+3. Show products where quantityInStock < 1000.
+4. List all orders placed in the year 2004.
+5. Show all customers whose name starts with 'A'.
+
+6. Show products where buyPrice * quantityInStock > 100000.
+7. Find orders where status is NOT 'Shipped'.
+8. List employees who do not report to anyone.
+9. Show customers with creditLimit BETWEEN 50000 AND 100000.
+10. Find all customers from France, Germany, or UK.
+
+11. Count the total number of products.
+12. Find the average creditLimit of customers.
+13. Show the maximum and minimum buyPrice of products.
+14. Count how many customers are assigned to each sales rep.
+15. Show the total payments received from each customer.
+
+16. Show the number of employees in each office.
+17. Show product lines with more than 10 products.
+18. Find product lines where the average buyPrice > 80.
+19. Show customers grouped by country, ordered by number of customers.
+20. Find sales reps who manage more than 5 customers.
+
+21. List customers along with the name of their sales representative.
+22. Show all orders with customer names.
+23. Show products with their product line description.
+24. Find employees along with their office city.
+25. Show customers and their total payment amount.
+
+26. Find products whose price is greater than the average buyPrice.
+27. Find employees who earn more (via sales) than the average total sales of all employees.
+28. Find the customer who has made the highest payment.
+
+29. Rank products within each product line by MSRP (highest to lowest).
+30. Show the top 3 customers by total payments using RANK().
+
+
+Database Overview (ClassicModels)
+
+Tables you’ll use:
+
+employees
+
+customers
+
+orders
+
+orderdetails
+
+products
+
+payments
+
+offices
+
+productlines
+
+🧩 Basic Queries
+1️⃣ Employees – names and job title
+SELECT firstName, lastName, jobTitle
+FROM employees;
+
+2️⃣ Customers in USA
+SELECT customerName, country
+FROM customers
+WHERE country = 'USA';
+
+3️⃣ Products with low stock
+SELECT productCode, productName, quantityInStock
+FROM products
+WHERE quantityInStock < 1000;
+
+4️⃣ Orders placed in 2004
+SELECT orderNumber, orderDate
+FROM orders
+WHERE YEAR(orderDate) = 2004;
+
+5️⃣ Customers name starts with 'A'
+SELECT customerName
+FROM customers
+WHERE customerName LIKE 'A%';
+
+🧮 Intermediate Queries
+6️⃣ Products where stock value > 100000
+SELECT productName, buyPrice, quantityInStock, (buyPrice * quantityInStock) AS stockValue
+FROM products
+WHERE (buyPrice * quantityInStock) > 100000;
+
+7️⃣ Orders not shipped
+SELECT orderNumber, status
+FROM orders
+WHERE status <> 'Shipped';
+
+8️⃣ Employees without manager
+SELECT firstName, lastName
+FROM employees
+WHERE reportsTo IS NULL;
+
+9️⃣ Customers with credit limit range
+SELECT customerName, creditLimit
+FROM customers
+WHERE creditLimit BETWEEN 50000 AND 100000;
+
+🔟 Customers from specific countries
+SELECT customerName, country
+FROM customers
+WHERE country IN ('France', 'Germany', 'UK');
+
+📊 Aggregate Queries
+11️⃣ Count products
+SELECT COUNT(*) AS total_products
+FROM products;
+
+12️⃣ Average credit limit
+SELECT AVG(creditLimit) AS avg_credit
+FROM customers;
+
+13️⃣ Max & Min buyPrice
+SELECT MAX(buyPrice) AS max_price, MIN(buyPrice) AS min_price
+FROM products;
+
+14️⃣ Customers per sales rep
+SELECT salesRepEmployeeNumber, COUNT(*) AS total_customers
+FROM customers
+GROUP BY salesRepEmployeeNumber;
+
+15️⃣ Total payments per customer
+SELECT customerNumber, SUM(amount) AS total_payment
+FROM payments
+GROUP BY customerNumber;
+
+🧠 Advanced – GROUP BY, HAVING, JOIN
+16️⃣ Employees in each office
+SELECT officeCode, COUNT(*) AS total_employees
+FROM employees
+GROUP BY officeCode;
+
+17️⃣ Product lines with more than 10 products
+SELECT productLine, COUNT(*) AS total_products
+FROM products
+GROUP BY productLine
+HAVING COUNT(*) > 10;
+
+18️⃣ Product lines with average buyPrice > 80
+SELECT productLine, AVG(buyPrice) AS avg_price
+FROM products
+GROUP BY productLine
+HAVING AVG(buyPrice) > 80;
+
+19️⃣ Customers grouped by country
+SELECT country, COUNT(*) AS total_customers
+FROM customers
+GROUP BY country
+ORDER BY total_customers DESC;
+
+20️⃣ Sales reps with more than 5 customers
+SELECT salesRepEmployeeNumber, COUNT(*) AS total_customers
+FROM customers
+GROUP BY salesRepEmployeeNumber
+HAVING COUNT(*) > 5;
+
+🔄 JOIN Queries
+21️⃣ Customers + sales rep name
+SELECT c.customerName, CONCAT(e.firstName, ' ', e.lastName) AS salesRep
+FROM customers c
+JOIN employees e ON c.salesRepEmployeeNumber = e.employeeNumber;
+
+22️⃣ Orders + customer names
+SELECT o.orderNumber, o.orderDate, c.customerName
+FROM orders o
+JOIN customers c ON o.customerNumber = c.customerNumber;
+
+23️⃣ Products + product line description
+SELECT p.productName, pl.textDescription
+FROM products p
+JOIN productlines pl ON p.productLine = pl.productLine;
+
+24️⃣ Employees + office city
+SELECT e.firstName, e.lastName, o.city
+FROM employees e
+JOIN offices o ON e.officeCode = o.officeCode;
+
+25️⃣ Customers + total payment amount
+SELECT c.customerName, SUM(p.amount) AS total_payment
+FROM customers c
+JOIN payments p ON c.customerNumber = p.customerNumber
+GROUP BY c.customerName;
+
+🧮 Analytical / Window Functions
+26️⃣ Products with price > avg buyPrice
+SELECT productName, buyPrice
+FROM products
+WHERE buyPrice > (SELECT AVG(buyPrice) FROM products);
+
+27️⃣ Employees earning more (sales) than avg
+WITH emp_sales AS (
+  SELECT e.employeeNumber, SUM(p.amount) AS total_sales
+  FROM employees e
+  JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+  JOIN payments p ON c.customerNumber = p.customerNumber
+  GROUP BY e.employeeNumber
+)
+SELECT *
+FROM emp_sales
+WHERE total_sales > (SELECT AVG(total_sales) FROM emp_sales);
+
+28️⃣ Customer with highest payment
+SELECT customerNumber, SUM(amount) AS total_payment
+FROM payments
+GROUP BY customerNumber
+ORDER BY total_payment DESC
+LIMIT 1;
+
+🪟 Window Function Practice
+29️⃣ Rank products by MSRP within each product line
+SELECT 
+  productLine,
+  productName,
+  MSRP,
+  RANK() OVER (PARTITION BY productLine ORDER BY MSRP DESC) AS rank_in_line
+FROM products;
+
+30️⃣ Top 3 customers by total payments
+SELECT *
+FROM (
+  SELECT c.customerName,
+         SUM(p.amount) AS total_payment,
+         RANK() OVER (ORDER BY SUM(p.amount) DESC) AS payment_rank
+  FROM customers c
+  JOIN payments p ON c.customerNumber = p.customerNumber
+  GROUP BY c.customerName
+) ranked
+WHERE payment_rank <= 3;
